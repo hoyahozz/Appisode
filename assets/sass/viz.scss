@@ -1,0 +1,679 @@
+// Interactive figures rendered by the `viz` shortcode (assets/js/viz).
+// Loaded only on pages that use the shortcode; see partials/custom-head.html.
+
+$viz-mono: "D2Coding", "D2Coding ligature", "D2CodingLigature", "D2 coding", monospace;
+$viz-tones: accent, ok, bad, warn;
+
+.viz {
+  --viz-surface: #ffffff;
+  --viz-frame: var(--code-border, #e1e4ea);
+  --viz-bar: var(--code-toolbar-bg, #f1f3f7);
+  --viz-ink: #434648;
+  --viz-strong: #0d122b;
+  --viz-muted: #6b7886;
+  --viz-faint: #b6bdc7;
+  --viz-line: #aeb7c2;
+  --viz-node: #ffffff;
+  --viz-node-line: #cfd7e0;
+  --viz-track: #f3f5f8;
+  --viz-dot: rgba(13, 18, 43, 0.07);
+  --viz-on-accent: #ffffff;
+
+  --viz-accent: var(--accent-primary, #2f7db8);
+  --viz-accent-fill: #e9f2f9;
+  --viz-accent-ink: #1f6ba6;
+  --viz-accent-soft: rgba(47, 125, 184, 0.12);
+  --viz-ok: #2a9d6a;
+  --viz-ok-fill: #e7f5ee;
+  --viz-ok-ink: #1e7f54;
+  --viz-bad: #dd4b45;
+  --viz-bad-fill: #fcebea;
+  --viz-bad-ink: #c03a35;
+  --viz-warn: #c98317;
+  --viz-warn-fill: #fbf1df;
+  --viz-warn-ink: #9a630b;
+}
+
+@mixin viz-dark {
+  .viz {
+    --viz-surface: #191b20;
+    --viz-ink: #babdc4;
+    --viz-strong: #eaeaea;
+    --viz-muted: #8f99a5;
+    --viz-faint: #5c6370;
+    --viz-line: #5b6270;
+    --viz-node: #20232a;
+    --viz-node-line: #3e4451;
+    --viz-track: #22252c;
+    --viz-dot: rgba(255, 255, 255, 0.05);
+    --viz-on-accent: #10141c;
+
+    --viz-accent-fill: #1d2a40;
+    --viz-accent-ink: #9bc0ff;
+    --viz-accent-soft: rgba(119, 168, 253, 0.16);
+    --viz-ok: #5cc28f;
+    --viz-ok-fill: #18302a;
+    --viz-ok-ink: #7fd6a8;
+    --viz-bad: #ef7a7f;
+    --viz-bad-fill: #3a1f24;
+    --viz-bad-ink: #ff9da1;
+    --viz-warn: #e0a458;
+    --viz-warn-fill: #3a2c18;
+    --viz-warn-ink: #f0bd7a;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not(.light) {
+    @include viz-dark;
+  }
+}
+
+html.dark {
+  @include viz-dark;
+}
+
+// Frame
+
+.wrapper.post article > .page-content > figure.viz,
+.wrapper.post article > .page-content > figure.viz + * {
+  margin-top: 1.75rem !important;
+}
+
+figure.viz {
+  margin: 1.75rem 0;
+  border: 1px solid var(--viz-frame);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--viz-surface);
+  text-align: left;
+
+  p {
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  button {
+    font-family: inherit;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  button:focus-visible {
+    border-color: var(--viz-accent) !important;
+    background-color: var(--viz-accent-soft) !important;
+  }
+}
+
+.viz-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.8rem;
+  padding: 0.55rem 0.8rem;
+  background: var(--viz-bar);
+  border-bottom: 1px solid var(--viz-frame);
+}
+
+.viz-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--viz-muted);
+  letter-spacing: 0.01em;
+
+  &::before {
+    content: "";
+    flex: none;
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 50%;
+    background: var(--viz-accent);
+  }
+}
+
+.viz-modes {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--viz-frame);
+  border-radius: 0.6rem;
+  background: var(--viz-surface);
+}
+
+.viz-mode {
+  border: 1px solid transparent;
+  border-radius: 0.45rem;
+  background: transparent;
+  padding: 0.22rem 0.62rem;
+  font-size: 0.74rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--viz-muted);
+  cursor: pointer;
+  transition: background-color 0.18s ease, color 0.18s ease;
+
+  &:hover {
+    color: var(--viz-accent);
+  }
+
+  &[aria-pressed="true"] {
+    background: var(--viz-accent-soft);
+    color: var(--viz-accent);
+  }
+}
+
+// Stage
+
+.viz-stage {
+  padding: 1rem 0.75rem;
+  background-color: var(--viz-surface);
+  background-image: radial-gradient(var(--viz-dot) 1px, transparent 1.3px);
+  background-size: 18px 18px;
+  background-position: center;
+
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  text {
+    font-family: $viz-mono;
+    font-size: 13px;
+    fill: var(--viz-ink);
+    transition: fill 0.35s ease;
+
+    &.sans {
+      font-family: var(--font-family-inter, sans-serif);
+    }
+  }
+}
+
+// Caption
+
+.viz-caption {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  padding: 0.85rem 1rem;
+  border-top: 1px solid var(--viz-frame);
+  text-align: left;
+}
+
+.viz-step-no {
+  flex: none;
+  min-width: 1.55rem;
+  height: 1.55rem;
+  margin-top: 0.1rem;
+  border-radius: 0.5rem;
+  background: var(--viz-accent-soft);
+  color: var(--viz-accent);
+  font-family: $viz-mono !important;
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.55rem;
+  text-align: center;
+}
+
+.viz-texts {
+  flex: 1;
+  display: grid;
+  min-width: 0;
+
+  > p {
+    grid-area: 1 / 1;
+    font-size: 0.93rem;
+    line-height: 1.7;
+    color: var(--viz-ink);
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(3px);
+    transition: opacity 0.28s ease, transform 0.28s ease, visibility 0s linear 0.28s;
+
+    &.is-active {
+      visibility: visible;
+      opacity: 1;
+      transform: none;
+      transition: opacity 0.28s ease, transform 0.28s ease, visibility 0s;
+    }
+  }
+}
+
+.viz-free-text {
+  min-height: 3.4em;
+  font-size: 0.93rem;
+  line-height: 1.7;
+  color: var(--viz-ink);
+}
+
+// Controls
+
+.viz-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.8rem;
+  border-top: 1px solid var(--viz-frame);
+  background: var(--viz-bar);
+}
+
+.viz-btn,
+.viz-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  height: 1.9rem;
+  border: 1px solid var(--viz-frame);
+  border-radius: 0.55rem;
+  background: var(--viz-surface);
+  color: var(--viz-ink);
+  cursor: pointer;
+  transition: transform 0.16s ease, background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+
+  svg {
+    width: 13px;
+    height: 13px;
+    flex: none;
+  }
+
+  &:hover:not(:disabled) {
+    color: var(--viz-accent);
+    border-color: var(--viz-accent);
+  }
+
+  &:active:not(:disabled) {
+    transform: scale(0.94);
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+}
+
+.viz-btn {
+  width: 2.05rem;
+  padding: 0;
+
+  &.is-primary {
+    background: var(--viz-accent);
+    border-color: var(--viz-accent);
+    color: var(--viz-on-accent);
+
+    &:hover:not(:disabled) {
+      color: var(--viz-on-accent);
+      filter: brightness(1.08);
+    }
+  }
+}
+
+.viz-action {
+  padding: 0 0.7rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.viz-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  flex: 1;
+}
+
+.viz-progress {
+  flex: 1;
+  display: flex;
+  gap: 4px;
+  min-width: 0;
+  margin: 0 0.3rem;
+}
+
+.viz-seg {
+  flex: 1;
+  height: 1.9rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+
+  .track {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--viz-frame);
+    overflow: hidden;
+    transition: height 0.16s ease;
+  }
+
+  .fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 0;
+    border-radius: inherit;
+    background: var(--viz-accent);
+  }
+
+  &:hover .track {
+    height: 6px;
+  }
+}
+
+.viz-count {
+  flex: none;
+  min-width: 2.7rem;
+  font-family: $viz-mono !important;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--viz-muted);
+  text-align: right;
+  white-space: nowrap;
+}
+
+// SVG items
+
+.viz-node {
+  .body,
+  .ring {
+    fill: var(--viz-node);
+    stroke: var(--viz-node-line);
+    stroke-width: 1.25;
+    transition: fill 0.35s ease, stroke 0.35s ease;
+  }
+
+  .ring {
+    fill: none;
+    opacity: 0;
+    stroke-width: 2;
+  }
+
+  .label {
+    font-weight: 700;
+    fill: var(--viz-strong);
+  }
+
+  .sub {
+    font-size: 11px;
+    fill: var(--viz-muted);
+  }
+
+  &.is-pill .label {
+    font-size: 12px;
+  }
+
+  &.t-muted {
+    .body {
+      stroke: var(--viz-faint);
+    }
+
+    .label {
+      fill: var(--viz-muted);
+    }
+  }
+
+  &.t-ghost {
+    .body {
+      fill: var(--viz-surface);
+      stroke: var(--viz-faint);
+      stroke-dasharray: 4 3;
+    }
+
+    .label,
+    .sub {
+      fill: var(--viz-faint);
+    }
+  }
+
+  &.t-solid {
+    .body {
+      fill: var(--viz-accent);
+      stroke: var(--viz-accent);
+    }
+
+    .label {
+      fill: var(--viz-on-accent);
+    }
+  }
+}
+
+.viz-text {
+  &.size-sm {
+    font-size: 11px;
+  }
+
+  &.size-lg {
+    font-size: 15px;
+  }
+
+  &.is-bold {
+    font-weight: 700;
+  }
+
+  &.t-muted {
+    fill: var(--viz-muted);
+  }
+}
+
+.viz-rect {
+  fill: var(--viz-node);
+  stroke: var(--viz-node-line);
+  stroke-width: 1;
+  transition: fill 0.35s ease, stroke 0.35s ease;
+
+  &.zone {
+    fill: transparent;
+    stroke-dasharray: 5 4;
+  }
+
+  &.track {
+    fill: var(--viz-track);
+    stroke: none;
+  }
+
+  &.slot {
+    fill: transparent;
+    stroke: var(--viz-node-line);
+    stroke-dasharray: 3 3;
+  }
+
+  &.t-muted {
+    fill: var(--viz-track);
+    stroke: var(--viz-faint);
+  }
+}
+
+.viz-line,
+.viz-edge {
+  fill: none;
+  stroke: var(--viz-line);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  transition: stroke 0.35s ease;
+}
+
+.viz-line {
+  stroke-width: 1.25;
+}
+
+.viz-arrow {
+  fill: var(--viz-line);
+}
+
+.hatch-bg {
+  fill: var(--viz-track);
+}
+
+.hatch-line {
+  stroke: var(--viz-faint);
+  stroke-width: 2;
+}
+
+@each $tone in $viz-tones {
+  .viz-node.t-#{$tone} {
+    .body {
+      fill: var(--viz-#{$tone}-fill);
+      stroke: var(--viz-#{$tone});
+    }
+
+    .ring {
+      stroke: var(--viz-#{$tone});
+    }
+
+    .label {
+      fill: var(--viz-#{$tone}-ink);
+    }
+  }
+
+  .viz-text.t-#{$tone} {
+    fill: var(--viz-#{$tone}-ink);
+  }
+
+  .viz-rect.t-#{$tone} {
+    fill: var(--viz-#{$tone}-fill);
+    stroke: var(--viz-#{$tone});
+  }
+
+  .viz-rect.zone.t-#{$tone} {
+    fill: var(--viz-#{$tone}-fill);
+    fill-opacity: 0.45;
+  }
+
+  .viz-line.t-#{$tone},
+  .viz-edge.t-#{$tone} {
+    stroke: var(--viz-#{$tone});
+  }
+
+  .viz-arrow.t-#{$tone} {
+    fill: var(--viz-#{$tone});
+  }
+
+  .hatch-bg.t-#{$tone} {
+    fill: var(--viz-#{$tone}-fill);
+  }
+
+  .hatch-line.t-#{$tone} {
+    stroke: var(--viz-#{$tone});
+    stroke-opacity: 0.45;
+  }
+}
+
+// One-shot effects, restarted by the scene when a step asks for them.
+
+.viz .fx {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.viz .fx-shake {
+  animation: viz-shake 0.5s ease;
+}
+
+.viz .fx-pop {
+  animation: viz-pop 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.viz .fx-pulse .ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: viz-ring 0.9s ease-out;
+}
+
+@keyframes viz-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-5px);
+  }
+  40% {
+    transform: translateX(5px);
+  }
+  60% {
+    transform: translateX(-3px);
+  }
+  80% {
+    transform: translateX(2px);
+  }
+}
+
+@keyframes viz-pop {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.1);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes viz-ring {
+  0% {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.3);
+  }
+}
+
+// Narrow screens scale the SVG down, so its text gets bigger in user units.
+
+.viz.is-narrow {
+  .viz-stage {
+    padding: 0.75rem 0.4rem;
+
+    text {
+      font-size: 20px;
+    }
+
+    .viz-node .sub,
+    .viz-node.is-pill .label,
+    .viz-text.size-sm {
+      font-size: 16px;
+    }
+
+    .viz-text.size-lg {
+      font-size: 22px;
+    }
+  }
+
+  .viz-caption {
+    padding: 0.75rem 0.85rem;
+  }
+
+  .viz-texts > p,
+  .viz-free-text {
+    font-size: 0.9rem;
+  }
+
+  .viz-controls {
+    padding: 0.45rem 0.6rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .viz .fx-shake,
+  .viz .fx-pop,
+  .viz .fx-pulse .ring {
+    animation: none;
+  }
+
+  .viz-texts > p {
+    transition: none;
+  }
+}

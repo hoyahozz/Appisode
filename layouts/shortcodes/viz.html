@@ -1,0 +1,10 @@
+{{- /*
+  Interactive figure placeholder: {{< viz "figure-name" >}}
+  assets/js/viz mounts the player into this element. partials/custom-head.html
+  loads the figure assets only on pages that use this shortcode.
+*/ -}}
+{{- $name := .Get 0 -}}
+{{- if not $name -}}
+  {{- errorf "viz shortcode needs a figure name: %s" .Position -}}
+{{- end -}}
+<figure class="viz" data-viz="{{ $name }}"><noscript>이 그림은 JavaScript 를 켜야 볼 수 있습니다.</noscript></figure>

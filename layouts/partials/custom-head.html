@@ -58,3 +58,9 @@
     }
   })();
 </script>
+{{- if .HasShortcode "viz" }}
+  {{- $vizStyle := resources.Get "sass/viz.scss" | toCSS (dict "targetPath" "css/viz.css") | minify | fingerprint }}
+  <link rel="stylesheet" href="{{ $vizStyle.RelPermalink }}" integrity="{{ $vizStyle.Data.Integrity }}">
+  {{- $vizScript := slice (resources.Get "js/viz/core.js") | append (resources.Match "js/viz/figures/*.js") | resources.Concat "js/viz.js" | minify | fingerprint }}
+  <script defer src="{{ $vizScript.RelPermalink }}" integrity="{{ $vizScript.Data.Integrity }}"></script>
+{{- end }}
